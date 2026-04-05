@@ -1,0 +1,2 @@
+# Solid Queue recurring tasks removed — this app uses Sidekiq.
+# Use sidekiq-scheduler or cron + rake tasks for periodic work.

@@ -1,0 +1,67 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: photo_intelligence_platform_development
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  ml:
+    build: ./ml_service
+    ports:
+      - "8000:8000"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: bash -lc "rm -f tmp/pids/server.pid && bin/rails db:prepare && bin/rails server -b 0.0.0.0 -p 3000"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/photo_intelligence_platform_development
+      REDIS_URL: redis://redis:6379/0
+      ML_SERVICE_URL: http://ml:8000
+      RAILS_ENV: development
+      API_BEARER_TOKEN: development-token
+      ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: "cccccccccccccccccccccccccccccccc"
+    volumes:
+      - .:/rails
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+      - redis
+      - ml
+
+  sidekiq:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: bash -lc "bundle exec sidekiq -C config/sidekiq.yml"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/photo_intelligence_platform_development
+      REDIS_URL: redis://redis:6379/0
+      ML_SERVICE_URL: http://ml:8000
+      RAILS_ENV: development
+      ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: "cccccccccccccccccccccccccccccccc"
+    volumes:
+      - .:/rails
+    depends_on:
+      - db
+      - redis
+      - ml
+
+volumes:
+  pgdata:
