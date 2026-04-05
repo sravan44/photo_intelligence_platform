@@ -1,0 +1,51 @@
+# Example Kubernetes deployment — tune resources, secrets, and ingress for your cluster.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: photo-intelligence-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: photo-intelligence-web
+  template:
+    metadata:
+      labels:
+        app: photo-intelligence-web
+    spec:
+      containers:
+        - name: web
+          image: photo_intelligence_platform:latest
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: photo-intelligence-secrets
+          readinessProbe:
+            httpGet:
+              path: /up
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: photo-intelligence-sidekiq
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: photo-intelligence-sidekiq
+  template:
+    metadata:
+      labels:
+        app: photo-intelligence-sidekiq
+    spec:
+      containers:
+        - name: sidekiq
+          image: photo_intelligence_platform:latest
+          command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+          envFrom:
+            - secretRef:
+                name: photo-intelligence-secrets
