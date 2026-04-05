@@ -11,7 +11,7 @@ gem "thruster", require: false
 
 # Photo Intelligence Platform
 gem "neighbor"
-gem "sidekiq", "~> 7.3"
+gem "sidekiq", "~> 8.1"
 gem "redis", "~> 5.0"
 gem "oauth2", "~> 2.0"
 gem "faraday", "~> 2.0"
