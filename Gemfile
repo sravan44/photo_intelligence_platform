@@ -8,6 +8,7 @@ gem "tzinfo-data", platforms: %i[windows jruby]
 gem "bootsnap", require: false
 gem "kamal", require: false
 gem "thruster", require: false
+gem "jsbundling-rails"
 
 # Photo Intelligence Platform
 gem "neighbor"

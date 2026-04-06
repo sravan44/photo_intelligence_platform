@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Photos</title>
+    <style>
+      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 2rem; color: #111; }
+      .shell { max-width: 1000px; }
+      .card { border: 1px solid #ddd; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+      .row { margin-bottom: 0.8rem; display: grid; gap: 0.4rem; }
+      input, button { font: inherit; padding: 0.6rem; border-radius: 8px; border: 1px solid #ccc; }
+      button { background: #0b61d8; border-color: #0b61d8; color: #fff; cursor: pointer; }
+      button.secondary { background: #fff; color: #111; border-color: #bbb; margin-left: 0.5rem; }
+      button:disabled { opacity: 0.6; cursor: not-allowed; }
+      .err { color: #b42318; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; padding: 0.6rem; border-bottom: 1px solid #eee; font-size: 0.95rem; }
+      th { background: #f9fafb; }
+      code { background: #f3f4f6; padding: 0.15rem 0.3rem; border-radius: 4px; }
+      a { color: #0b61d8; text-decoration: none; }
+      pre { background: #f7f7f8; padding: 0.8rem; border-radius: 8px; overflow-x: auto; }
+    </style>
+    <%= javascript_include_tag "photos_index", "data-turbo-track": "reload", type: "module", defer: true %>
+  </head>
+  <body>
+    <div class="shell">
+      <p><a href="/">Back to home</a></p>
+      <h1>Photos</h1>
+      <p>View imported photos from the API (`GET /photos`).</p>
+      <div id="photos-index-app"></div>
+    </div>
+  </body>
+</html>

@@ -43,6 +43,14 @@ services:
       - redis
       - ml
 
+  js:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: bash -lc "yarn install && yarn build --watch"
+    volumes:
+      - .:/rails
+
   sidekiq:
     build:
       context: .

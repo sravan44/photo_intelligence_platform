@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Google Drive Import</title>
+    <style>
+      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 2rem; color: #111; }
+      .shell { max-width: 900px; }
+      .card { border: 1px solid #ddd; border-radius: 10px; padding: 1rem 1.25rem; }
+      .row { margin-bottom: 0.8rem; display: grid; gap: 0.4rem; }
+      input, textarea, button { font: inherit; padding: 0.6rem; border-radius: 8px; border: 1px solid #ccc; }
+      textarea { min-height: 88px; }
+      button { background: #0b61d8; border-color: #0b61d8; color: #fff; cursor: pointer; }
+      button:disabled { opacity: 0.6; cursor: not-allowed; }
+      .ok { color: #0f7a32; }
+      .err { color: #b42318; }
+      pre { background: #f7f7f8; padding: 0.8rem; border-radius: 8px; overflow-x: auto; }
+      a { color: #0b61d8; text-decoration: none; }
+    </style>
+    <%= javascript_include_tag "google_import", "data-turbo-track": "reload", type: "module", defer: true %>
+  </head>
+  <body>
+    <div class="shell">
+      <p><a href="/">Back to home</a></p>
+      <h1>Import Photos from Google Drive</h1>
+      <p>Enter API token, user ID, and Google Drive file IDs to enqueue import jobs.</p>
+      <div id="google-import-app"></div>
+    </div>
+  </body>
+</html>

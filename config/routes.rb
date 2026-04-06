@@ -3,6 +3,11 @@
 require "sidekiq/web"
 
 Rails.application.routes.draw do
+  root "home#index"
+  get "routes", to: "home#routes"
+  get "ui/imports/google", to: "web/imports#google"
+  get "ui/photos", to: "web/photos#index"
+
   get "up" => "rails/health#show", as: :rails_health_check
 
   post "imports/google", to: "imports#google"

@@ -1,6 +1,6 @@
 # Photo Intelligence Platform
 
-Production-oriented Rails 8 **API-only** service for importing photos from cloud providers (Google Drive, OneDrive), deduplicating content, generating ML embeddings (FastAPI + pgvector), similarity search, and cross-provider sync — with **Sidekiq**, **Redis** (workflow state, locks, caches), and **structured logging**.
+Production-oriented Rails 8 service for importing photos from cloud providers (Google Drive, OneDrive), deduplicating content, generating ML embeddings (FastAPI + pgvector), similarity search, and cross-provider sync — with **Sidekiq**, **Redis** (workflow state, locks, caches), and **structured logging**.
 
 ## Requirements
 
@@ -18,11 +18,59 @@ docker compose up --build
 - API: `http://localhost:3000`
 - ML stub: `http://localhost:8000/embed`
 - Sidekiq Web: `http://localhost:3000/sidekiq` (default user `admin` / password `changeme`, override with `SIDEKIQ_WEB_USER` / `SIDEKIQ_WEB_PASSWORD`)
+- Home page: `http://localhost:3000/`
+- Google Import UI (React): `http://localhost:3000/ui/imports/google`
+- Photos UI (React): `http://localhost:3000/ui/photos`
 
 Then:
 
 ```bash
+docker compose exec web bin/rails db:prepare
 docker compose exec web bin/rails db:seed
+```
+
+## Docker commands (day-to-day)
+
+```bash
+# start all services in background
+docker compose up --build -d
+
+# or run only app + js + infra in foreground
+docker compose up web js db redis ml
+
+# tail web logs
+docker compose logs -f web
+
+# tail JS build/watch logs
+docker compose logs -f js
+
+# open Rails console
+docker compose exec web bin/rails console
+
+# run DB prepare / seed
+docker compose exec web bin/rails db:prepare
+docker compose exec web bin/rails db:seed
+
+# run a one-off JS build in container
+docker compose exec web yarn build
+
+# run test suite (if added)
+docker compose exec web bin/rails test
+
+# stop and remove containers
+docker compose down
+```
+
+## Single command options (Rake)
+
+You can start the project with one command in two ways:
+
+```bash
+# 1) Direct local run (uses bin/dev)
+bundle exec rake app:start
+
+# 2) Docker run (build + start all compose services)
+bundle exec rake app:start_docker
 ```
 
 ## Environment variables
@@ -53,6 +101,8 @@ All JSON APIs expect header `Authorization: Bearer <API_BEARER_TOKEN>` unless yo
 | `GET` | `/auth/google/callback` | Google OAuth callback |
 | `GET` | `/auth/onedrive?user_id=` | Microsoft OAuth |
 | `GET` | `/auth/onedrive/callback` | Microsoft OAuth callback |
+| `GET` | `/ui/imports/google` | React page to submit Google Drive import jobs |
+| `GET` | `/ui/photos` | React page to list imported photos |
 
 Optional: `X-User-Id` or `X-User-Email` to resolve the user for `/imports/google` instead of `user_id` in JSON.
 
